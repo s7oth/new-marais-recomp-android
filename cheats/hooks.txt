@@ -1,0 +1,123 @@
+# inFAMOUS 2 v1.04 (PPU-41a7d047c573c78c0307506c9d1b52d15a66e4f5): function entries that get a
+# run-time hook slot (PPU_HOOK_FILE, toolkit tools/ppu_fastpath.py), used by cheats.cpp.
+# Title knowledge for v1.04, published with the port (credits: cheats/NOTES.md).
+001578F8   # Cole's character, per-frame update (via thunk 0066FECC; r3 = the character)
+00363904   # SetHealth(r3 character, f1 new health) -- every health change of every character
+00364044   # TakeDamage(r3 character, r4 damage object: +0x7C amount (float, > 0), +0x64 source)
+0012FC6C   # AddKarma(r3 progress struct G = 0x00A64E20, f1 delta (+ hero / - infamous), r5 reason or -1)
+0009B780   # battery energy bonus(r3 shard progress) -> f1 = level * energy per level; only caller: 0x154E10
+0019BB20   # UpdateGravity(r3 jump/fall controller A, [A+0x1C] = its character): A+0x60 = the gravity vector;
+           # in fall state Float (A+0x120 == 2, the Static Thrusters) z = max(character gravity z, -350)
+00196508   # the max of a 30-sample (time, value) ring within a time window: walks back with no lap bound,
+           # so all 30 samples newer than the cut = an endless loop (the m19-fight hang); cheats.cpp hook_ring_max
+0007E0A4   # [mouse] the free camera's input step (r3 = camera driver D: +0x1C0 yaw, +0x1C4 pitch); from func_00082964
+00098A00   # [mouse] the aim camera, once a frame while aiming (r3 = aim camera A: +0x254 yaw, +0x258 pitch)
+0008D7C8   # [mouse] stick -> target turn rates (aim assist): only the cameras' manual paths call it
+0019609C   # [mouse] pad vtable +0x38, the camera stick (r4 1 = right; r5/r6 <- x|x|, y|y|, the game's invert)
+002BB874   # [L_] SubmitDraws(r3 renderer, r4 pass, r5 n, r6 -> n shader variants, r7 shader reference, r8 instance,
+           # r9 -> bounds); Black lightning swaps r5/r6/r7 for the electric arc renderer's call only (lr 0x002CFA40)
+002C7C8C   # [arccol] the fight-effect particle job's kick (SPU module 201; r5 = the 3B7 definition + 0x10): Lightning
+           # colours recolours Cole's karma-coloured definitions (byte +0x261 = 1) before the job reads their keys
+0019B274   # [L_] the glide's forward speed (r3 = jump/fall controller A; f1 = A+0x44, or 1350 with a thrusters upgrade)
+0019B350   # [L_] the glide's vertical-speed floor (r3 = A; v2 = 0, or splat(-1000) with the last thrusters upgrade)
+0012D18C   # [powers] a power's word as the game reads it (r3 G = 0x00A64E20, r4 power 0..95): G+0x40+4p, its 1 bit hidden
+           # for a karma power whose rank was never reached; "Karma powers of both sides" returns the stored word
+0012D6C8   # [powers] karma allows power r4 now (r3 G): evil ones at their rank or worse, hero ones at theirs or better;
+           # "Karma powers of both sides" returns 1 (the game's own answer once both endings are done)
+001307C4   # [powers] SetPowerState(r3 G, r4 power, r5 word): Unlock all powers' marked words stay owned through the
+           # story's recompute 0x00393E00 (at story steps and loads; GitHub #102)
+0012D5A8   # [kboost] karmic boost r4 (0..5) active now (r3 G): by karma rank, none in game states 5/8; "All karmic
+           # boosts" answers 1 (bungholio's RPCS3 patch, US 1.00 0x00125000 in the same function 0x00124F54; #85)
+0054C8B8   # [workers] the WwsJob manager adds its SPURS workload (r5 -> the 8 per-SPU priority bytes; 0 = that SPU never runs it)
+0047D820   # [fov] SetFov(r3 camera, f1 fov): if changed, C+0x29C = fov, tan(fov/2) -> C+0x2AC, x aspect -> C+0x2A8 (probe only)
+0047D8D8   # [fov] SetFovNow(r3 camera, f1 fov): C+0x2CC = fov, C+0x2D4 = 0, then SetFov (a tail jump)
+0047D018   # [fov] SetFovTarget(r3 camera, f1 fov, f2 rate): C+0x2CC / C+0x2D0 (the free camera only)
+00480750   # [fov] the camera's update (a virtual, r3 camera): moves C+0x29C to C+0x2CC, then the LOD factor 0x0047D8EC
+0048E980   # [fov] the render walk's camera copy (r3 the copy, r4 the camera: fov, aspect, near, far ...)
+00082964   # [fov] camera mode frames (vtable slot 3; r3 the mode, +0x108 its camera): the free camera driver
+0008DC94   # [fov]   mode 0x00938CCC
+00090188   # [fov]   mode 0x00938DBC
+000926B0   # [fov]   mode 0x00938BCC
+000931DC   # [fov]   mode 0x009389EC
+00093B34   # [fov]   mode 0x00938ADC (the aim camera 0x00098A00 has its slot above)
+0008BEB4   # [fov] camera mode starts (vtable slot 2; r3 the mode, r4 the camera taken over): mode 0x00938DBC
+00099B68   # [fov]   the aim camera's start (keeps C+0x29C at A+0x25C)
+# [jobs] the native job runner (engine/libs/spurs/wws_runner.c, PS3_NATIVE_JOBS; work/native/B1_CONTRACT.md)
+0038AC78   # [jobs] ring_buffer_flush(r3 manager): cellSpursReadyCountStore(spurs, wid, count) -- the publish point
+0038B43C   # [jobs] token wait(r3 manager, r4 -> token {pool slot, seq, u16 index}): spins until done, then byte0 = 0xFF
+0038ABF8   # [jobs] token test(r3 manager, r4 -> token): 1 = done (or an older generation); never writes the token
+0038AA14   # [jobs] array wait(r3 manager, r4 array 0/1): spins until 0x54CE30 says the array is drained
+0038AAB8   # [jobs] arena wait(r3 manager, r4 -> token): token done, and the other array drained if the token is current
+0038BA78   # [jobs] reset(r3 manager): 38AA14 on both arrays, then the descriptor arena back to empty
+0029A8EC   # [jobs] the completion drain: finished nodes of the pending list run their callbacks (0x38ABF8 per node)
+# [dlogic] Track D (engine/libs/game/inf2_dlogic.c, PS3_D_*; work/native/TRACK_D.md): the game's own main-thread logic, natively
+0032E030   # [dlogic] the world tick (r3 world, r4 1 = the full tick): entity lists' parent-before-child order + the tick loop
+006AB340   # [dlogic] array_copy_resize(r3 dst array, r4 src array): the TICK check reads the game's order at its call from 0x32E5C0
+00629138   # [dlogic] qsort(r3 base, r4 n, r5 size, r6 comparator descriptor): the draw-item sort (comparator 0x000CD174)
+00626900   # [dlogic] memcpy(r3 dst, r4 src, r5 n) -> the engine's ppu_native_memcpy (declines run the body)
+00630538   # [dlogic] memset(r3 dst, r4 byte, r5 n) -> ppu_native_memset
+00350C2C   # [perf] the SPU Light Task Kicker thread's entry (r3 = job 1's object): wws_runner.c kick-wake marks the thread
+00350CE0   # [perf] wait until job 1's state u32[r3+792] == 4 (usleep(10) polls), then reset its manager: kick-wake + WAITSTAT
+0013ACE8   # [perf] end_frame's wait for the RSX reference (the GPU at most one frame behind): WAITSTAT timing only
+001E485C   # [perf] end_frame's streaming handshake (<= 250 ms on a condition): WAITSTAT timing only
+003524EC   # [perf] the Edge Geom Task Kicker thread's entry (job 2's run loop, r3 = its object): wws_runner.c edge-timer marks the thread
+00351644   # [perf] wait until job 2's state u32[r3+1696] == 3 (usleep(100) polls): WAITSTAT timing only
+004B902C   # [phys] physics_kick_body_jobs_and_wait_in_order(r3 phys = world+51264): inf2_physics.c
+004BB2D0   # [phys] physics_enqueue_and_kick_body_job(r3 -> token out, r4 job, r5 pairs, r6): one push + one flush a job
+0029C23C   # [phys] physics_rebuild_broadphase_trees(r3 phys): inf2_physics.c timing, PS3_PHYS_BPDIFF, PS3_PHYS_HELP drain scope
+00298FF4   # [phys] the collision-query kick (one job + one flush a query, module 220)
+004B7AC4   # [phys] 0x4B902C's step between the kicks and the waits (r3 phys, r4 flagged pairs, r5 out list, r6 bodies)
+# [rthread] M7 render thread (engine/libs/game/inf2_rthread.c, PS3_PC_RTHREAD*; work/maps/pc-port-design.md "M7 render thread")
+002E7BEC   # [rthread] the scene walk frame_update_world(r3 world): timing, the render thread's early wake
+0047D664   # [rthread] the draw submission of one view (r3 view): view->vt[+0x54], flush_draw_context(view+2048), dispatch 0xCE464(view+896)
+004CF5A4   # [rthread] allocator_push_block(r3 allocator): takes the lwmutex at [0x9B0830]+8 until the matching pop (census)
+004CF884   # [rthread] allocator_pop_block(r3 allocator): releases that lwmutex (census)
+0038ACAC   # [rthread] ring_buffer_alloc(r3 job manager, r4 bytes, r5 align): the manager's descriptor ring, no lock (census)
+0038B644   # [rthread] gcm_command_alloc / job push(r3 -> token out, r4 job manager): the manager's command ring (census)
+00632160   # [rthread] mspace_malloc(r3 mspace, r4 bytes) (census)
+0063132C   # [rthread] mspace_free(r3 mspace, r4 pointer) (census)
+# [rthread] M7 step 2 (the overlap, PS3_PC_RTHREAD=2; pc-port-design.md 6.6): the frame's render-side tail, queued to pc-rthread
+000CDE2C   # [rthread] flush_render_passes(): main loop, after the walk; reads ~205 granules the submission wrote, resets the walk's rings
+000DD450   # [rthread] end-of-frame (r3, r4 1): text flush 0x533064, end_frame 0x13C21C (flip, RSX reference wait, stream handshake), deferred ops
+000DD5D4   # [rthread] reset_gcm_state (r3, r4 1): main loop's 2nd call of a frame; begin_frame + GCM state emits
+0011F884   # [rthread] free_all_render_objects(r3): end of the walk (also from 0x2D8CB8); reads submission output, emits GCM
+000D6350   # [rthread] pop_visibility_list_node(r3): end of the walk; writes a granule the submission reads
+0048E074   # [rthread] release_effect_slots(r3): end of the walk; reads a submission write
+002BBDE0   # [rthread] effect buffers' double-buffer flip (r3): main loop, after 0xDD450
+002BBE3C   # [rthread] effect buffers' bind (r3): main loop, start of a frame
+0046B7EC   # [rthread] the five per-object phase lists (r3 world): the v1 fence (first step whose writes the submission reads: 0x31F3D8)
+0031F3D8   # [rthread] character_update_transform: writes the character transforms the submission's 0x31E444 reads (v2 fence point)
+004E7568   # [rthread] heap_remove_slot (slot heap): deferred while the submission runs (lifetime)
+000419D0   # [rthread] ai_entity_activate(r3 view+18432): end of the walk; kicks job 216 on the walk's managers, so it is queued behind the submission
+0021B118   # [rthread] pathfind_result_commit(r3 view+34816): walk tail, queued behind the submission (same draw-context flush 0x482594)
+0047D5E8   # [rthread] character_anim_update(r3 view): walk tail; 0xCD35C on the registry view+896 the submission iterates
+002EA404   # [rthread] list_check_alpha / fade (r3): walk tail; 0x2FFFD4
+002DAD50   # [rthread] aim_update(r3): walk tail; -> 0x2D8CB8 particles -> 0x11F884 free_all_render_objects
+000F1550   # [rthread] fk_list_iterate_vtC(): main loop after 0xCDE2C; vt+0xC over a double-buffered list
+000A8FB4   # [crowd] population director update (r3 director; caps +0xE0 MAX_CHARACTERS, +0xE4 MAX_CHARACTERS_IN_DARKNESS): PS3_CROWD_EVENTS
+002E3D98   # [crowd] pedestrian spawn update (r3 manager; list +0x180 / +0x184 of 48-byte entries, +0x20 walker, +0x10 skip): Crowd density
+# [critprobe] PS3_CRIT_PROBE bone readers (engine/libs/game/inf2_critprobe.c; work/maps/critical-jobs/animation.md P5)
+00139460   # [critprobe] the object-lights cull per mesh (r3 object: +80 its mesh node; node+100 attached, node+28 skeleton)
+004AAF28   # [critprobe] compute_node_world_pos(r3 node): reads one bone matrix of the parent skeleton when attached
+00294BB8   # [critprobe] refresh_and_copy_bones(r3): N bone matrices into the hit / attachment proxies
+000F3DE8   # [critcuts] the anim pose job's kick (r3 -> token out, r7 bones out, r8 palette out; only caller 0x32C04, which
+           # keeps a1 in r31 and the owner in r28): PS3_CRIT_HALFANIM (engine/libs/game/inf2_dlogic.c hook_F3DE8)
+00360770   # [evbus] queue_script_event(r3 actor, r4 key, r5 value): the actor's script event list at +4800 (16 entries;
+           # a 17th new key is dropped, a waiting key gets the new value); libs/game/inf2_evbus.c counts both
+000B1388   # [spoons2] the world loader's time slice, once a frame from the main loop 0x1EF000 (r3 = the stream manager;
+           # deadline = [0x009A14A8] (0.1) x one 30 fps frame): inf2_frame.c sizes it for the PC (PS3_LOAD_SLICE_PLAY/_SCREEN)
+001BA6C4   # [spoons2] the frame's light list (cut to 48 lights): once a world frame; inf2_frame.c marks world frames here
+0014936C   # [spoons2] item 9: a ground probe's collision query (r3 = the probe; hot caller 0x14A094, the probe class's per-frame
+           # vtable slot): far street walkers' probes every 2nd / 4th frame on small CPUs (libs/game/inf2_farwork.c)
+003BA7F8   # [spoons2] traffic manager update (r3 = T), once a frame from the main loop 0x1EF000: 7 scheme records at
+           # [T+112] (+0 target, +4 live), TRAFFIC_RADIUS float [T+320]; inf2_pop.c scales them for the call (PS3_POP_DETAIL)
+002E6484   # [spoons2] parked car spawner update (r3 = S): AUTO_MAX [S+160], live [S+292], despawn radius float 0x009AA24C
+           # (19000); inf2_pop.c scales them for the call above Detail distance x1.0
+002E46E8   # [spoons2] pedestrian manager budget update (r3 = P): walker ramp float 0x009AA1E4 (5.0 a second), list
+           # [P+0x180] / [P+0x184] (48 B, +0x20 = walker); inf2_pop.c scales the ramp and counts live walkers
+002EEB14   # [spoons2] item 7: the frame light list's candidate refill (only caller 0x1BA6C4, before the records are
+           # packed): inf2_lights.c points S+0x5F0 at a buffer for all N lights (PS3_LIGHTS_NEAR48)
+
+005BC554   # [music] Wwise loads the full bus definition
+005BD2DC   # [music] Wwise destroys the bus under the index mutex
+00579D94   # [music] Wwise EventManager tick

@@ -1,0 +1,13 @@
+New Marais Recomp — Open Source Notices & Non-Affiliation Disclaimer
+====================================================================
+
+New Marais Recomp is an unofficial, independent, open-source static
+recompilation runtime for Android (ARM64 / Vulkan). It is not affiliated with,
+endorsed by, or sponsored by Sony Interactive Entertainment LLC or Sucker
+Punch Productions. No copyrighted game assets, firmware files, game binaries,
+or proprietary cryptographic keys are included in this repository or its APK.
+
+Full license texts for all bundled open-source components (Sami Enazi MIT,
+Ned Heller / sp00nznet ps3recomp MIT, SDL3 zlib, SPIRV-Tools Apache 2.0,
+Dear ImGui MIT, SIMDe MIT) are included in:
+  android/app/src/main/assets/OPEN_SOURCE_LICENSES.txt

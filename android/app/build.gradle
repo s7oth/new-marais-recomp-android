@@ -1,0 +1,76 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'org.newmarais.recomp'
+    compileSdk 34
+    ndkVersion '27.2.12479018'
+
+    defaultConfig {
+        applicationId 'org.newmarais.recomp'
+        minSdk 29
+        targetSdk 34
+        versionCode 3
+        versionName '0.6.4-newmarais'
+
+        ndk {
+            abiFilters 'arm64-v8a'
+        }
+
+        externalNativeBuild {
+            cmake {
+                arguments '-DANDROID_STL=c++_shared',
+                          '-DANDROID_PLATFORM=android-29',
+                          '-DCMAKE_BUILD_TYPE=Release'
+                abiFilters 'arm64-v8a'
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            debuggable false
+            signingConfig signingConfigs.debug
+        }
+        debug {
+            debuggable true
+            jniDebuggable false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    sourceSets {
+        main {
+            java.srcDirs = [
+                'src/main/java',
+                '../third_party/SDL3/android-project/app/src/main/java'
+            ]
+            jniLibs.srcDirs = ['src/main/jniLibs']
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path 'src/main/cpp/CMakeLists.txt'
+            version '3.31.6'
+        }
+    }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+            // Public/compliant APK builds omit libInfamous2Game.so so zero copyrighted
+            // game code is distributed; the user compiles or imports it at first launch.
+            // Pass -PbundleGameModule=true only for internal local testing.
+            if (!project.hasProperty('bundleGameModule') || project.property('bundleGameModule').toString() != 'true') {
+                excludes += ['**/libInfamous2Game.so']
+            }
+        }
+    }
+}
